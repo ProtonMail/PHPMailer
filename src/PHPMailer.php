@@ -591,6 +591,18 @@ class PHPMailer
     public static $validator = 'php';
 
     /**
+     * Callback run on the address list parsed by imap_rfc822_parse_adrlist() in parseAddresses(),
+     * e.g. to compare it with another parser. It gets the errors from imap_errors() (false if none) and
+     * returns the list to use.
+     * Signature: function (string $addrstr, array $list, array|false $errors, bool $useimap, string $charset): array
+     *
+     * @see PHPMailer::parseAddresses()
+     *
+     * @var callable|null
+     */
+    public static $parseAddressesCallback = null;
+
+    /**
      * An instance of the SMTP sender class.
      *
      * @var SMTP
@@ -1230,7 +1242,10 @@ class PHPMailer
             //Use this built-in parser if it's available
             $list = imap_rfc822_parse_adrlist($addrstr, '');
             // Clear any potential IMAP errors to get rid of notices being thrown at end of script.
-            imap_errors();
+            $errors = imap_errors();
+            if (null !== static::$parseAddressesCallback) {
+                $list = call_user_func(static::$parseAddressesCallback, $addrstr, $list, $errors, $useimap, $charset);
+            }
             foreach ($list as $address) {
                 if (
                     '.SYNTAX-ERROR.' !== $address->host &&
