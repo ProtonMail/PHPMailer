@@ -25,7 +25,7 @@
 - Protects against header injection attacks
 - Error messages in over 50 languages!
 - DKIM and S/MIME signing support
-- Compatible with PHP 5.5 and later, including PHP 8.2
+- Compatible with PHP 8.1 and later, including PHP 8.5
 - Namespaced to prevent name clashes
 - Much more!
 
