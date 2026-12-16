@@ -117,8 +117,9 @@ abstract class TestCase extends PolyfillTestCase
      * @var array Key is the property name, value the default as per the PHPMailer class.
      */
     private $PHPMailerStaticProps = [
-        'LE'        => PHPMailer::CRLF,
-        'validator' => 'php',
+        'LE'                     => PHPMailer::CRLF,
+        'validator'              => 'php',
+        'parseAddressesCallback' => null,
     ];
 
     /**
@@ -303,7 +304,7 @@ abstract class TestCase extends PolyfillTestCase
                 continue;
             }
 
-            if (isset($this->PHPMailerStaticProps[$propertyName])) {
+            if (array_key_exists($propertyName, $this->PHPMailerStaticProps)) {
                 // Nested static access is not supported in PHP < 7.0, so we need an interim variable.
                 $mail = $this->Mail;
                 if ($mail::${$propertyName} !== $this->PHPMailerStaticProps[$propertyName]) {
